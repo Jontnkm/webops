@@ -1,10 +1,11 @@
-# Publish demo/site (static demo screens) to GitHub Pages on push to main
+# Publish demo/live (page that forwards to the running WebOps server) to GitHub Pages on push to main
+# The old static demo is kept in demo/site but no longer published.
 name: Demo pages
 
 on:
   push:
     branches: [main]
-    paths: ['demo/site/**', '.github/workflows/demo-pages.yml']
+    paths: ['demo/live/**', '.github/workflows/demo-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,6 +28,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: demo/site
+          path: demo/live
       - id: deployment
         uses: actions/deploy-pages@v4
