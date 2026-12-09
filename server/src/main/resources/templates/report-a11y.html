@@ -6,6 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="'접근성 보고서 ' + ${job.id} + ' | WebOps'">접근성 보고서 | WebOps</title>
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" th:href="@{/css/report.css}">
 </head>
 <body th:with="page=${view.page}, target=${page != null ? page.pageUrl : job.url}, a=${view.area('ACCESSIBILITY')}, kv=${view.kwcag}">
@@ -24,17 +25,19 @@
 <main class="sheet a11y-report">
 
   <div class="page-one">
-  <!-- 표지 띠 -->
-  <header class="hero hero-a11y">
-    <p class="brand">WebOps <span>가칭</span><small class="hero-id" th:text="'검사 번호 ' + ${job.id}">검사 번호 J-…</small></p>
-    <h1>웹 접근성 점검 보고서</h1>
-    <p class="hero-url" th:text="${target}">https://www.example.com</p>
-    <ul class="hero-meta">
-      <li><span>검사 일시</span><b th:text="${#temporals.format(job.createdAt, 'yyyy.MM.dd HH:mm')}">2026.11.19 09:00</b></li>
-      <li><span>검사 범위</span><b th:text="${view.multiPage} ? '웹사이트 전체 점검 · ' + ${#lists.size(view.pages)} + '페이지' : ${job.scope.label}">메인 페이지만</b></li>
-      <li><span>점검 기준</span><b>KWCAG 2.2 · WCAG 2.2</b></li>
-      <li><span>검사 방법</span><b>자동 검사 + 직접 확인</b></li>
-    </ul>
+  <!-- 표지 띠 (보고서 1쪽과 같은 모양) -->
+  <header class="cover">
+    <div class="cover-top">
+      <p class="cover-brand"><span class="cover-mark" aria-hidden="true">W</span>WebOps 웹 접근성 점검 보고서</p>
+      <p class="cover-id" th:text="'검사 번호 ' + ${job.id}">검사 번호 J-…</p>
+    </div>
+    <h1 class="cover-host" th:text="${target.replaceFirst('^[A-Za-z]+://([^/?#]+).*$', '$1')}">www.example.go.kr</h1>
+    <p class="cover-meta">
+      <span th:text="'검사일 ' + ${#temporals.format(job.createdAt, 'yyyy-MM-dd HH:mm')}">검사일 2026-11-19 09:00</span>
+      <span th:text="${view.multiPage} ? '사이트 ' + ${#lists.size(view.pages)} + '페이지' : ${job.scope.label}">메인 페이지만</span>
+      <span>KWCAG 2.2 · WCAG 2.2</span>
+      <span>자동 검사 + 직접 확인</span>
+    </p>
   </header>
 
   <p class="empty-ok" th:unless="${kv.measured}">이번 검사에서는 접근성을 측정하지 않았습니다.</p>

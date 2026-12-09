@@ -1,0 +1,16 @@
+# SITE_HOST 예: 140-238-12-34.sslip.io  (공인 IP를 점 대신 - 로 쓴 무료 주소. 인증서는 Caddy가 자동 발급)
+{$SITE_HOST} {
+	encode gzip
+	reverse_proxy webops:8080 {
+		# 사이트 전체 점검처럼 오래 걸리는 요청도 끊기지 않게
+		transport http {
+			read_timeout 10m
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

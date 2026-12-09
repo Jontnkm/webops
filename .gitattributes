@@ -1,3 +1,9 @@
 # Windows 배치 파일은 CRLF 줄바꿈이어야 cmd가 제대로 읽는다 (다른 PC에서 받아도 유지)
 *.cmd text eol=crlf
 *.bat text eol=crlf
+
+# 리눅스 서버에서 돌리는 배포 파일은 LF 줄바꿈이어야 함
+*.sh text eol=lf
+Dockerfile text eol=lf
+deploy/Caddyfile text eol=lf
+deploy/*.yml text eol=lf

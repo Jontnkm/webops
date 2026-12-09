@@ -1,0 +1,134 @@
+/* ==========================================================
+   WebOps 디자인 기준값 (화면 app.css · 보고서 report.css 공용)
+   Figma "01 Foundations" 변수와 이름이 같다. 자세한 설명은 DESIGN.md 3장.
+   화면 CSS에서는 아래 '역할' 변수만 쓰고 --p-* (기본 팔레트)는 직접 쓰지 않는다.
+   ========================================================== */
+
+/* 글꼴: Pretendard 가변 글꼴 1개로 모든 굵기 (SIL OFL, fonts/Pretendard-LICENSE.txt)
+   CDN을 쓰지 않는 이유: PDF 실행기와 공공기관 내부망에서도 같은 글꼴로 보이게 */
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/PretendardVariable.woff2") format("woff2-variations"),
+       url("../fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- 기본 팔레트 (primitive) ---------- */
+  --p-brand-50: #eaf5fc;
+  --p-brand-200: #a7d4f1;
+  --p-brand-500: #0e88d3;
+  --p-brand-600: #0a6fb0;
+  --p-brand-700: #09558a;
+  --p-brand-900: #0b2c47;
+  --p-gray-0: #ffffff;
+  --p-gray-25: #f8fafc;
+  --p-gray-50: #f2f5f9;
+  --p-gray-100: #e8edf3;
+  --p-gray-200: #d6dee8;
+  --p-gray-300: #b7c3d1;
+  --p-gray-400: #8b99ab;
+  --p-gray-600: #4a5a6e;
+  --p-gray-900: #0f1b2d;
+
+  /* ---------- 색: 역할 ---------- */
+  --c-accent-brand: var(--p-brand-500);        /* 그래프·강조선·로고 바탕 (글자색으로 쓰지 않음) */
+  --c-accent-brand-soft: var(--p-brand-200);   /* 남색 바탕 위 보조 글자 */
+  --c-accent-track: var(--p-gray-100);         /* 원형 그래프 바탕 고리 */
+  --c-bg-brand: var(--p-brand-600);            /* 주 버튼 바탕 (흰 글자 5.4:1) */
+  --c-bg-brand-hover: var(--p-brand-700);
+  --c-bg-brand-subtle: var(--p-brand-50);      /* 선택된 칸 바탕 */
+  --c-bg-brand-deep: var(--p-brand-900);       /* 첫 화면 머리 띠 · 점수 카드 · 보고서 머리 띠 */
+  --c-bg-canvas: var(--p-gray-50);
+  --c-bg-surface: var(--p-gray-0);
+  --c-bg-subtle: var(--p-gray-25);
+  --c-bg-muted: var(--p-gray-100);
+  --c-bg-inverse: var(--p-gray-900);
+  --c-text-primary: var(--p-gray-900);         /* 17.3:1 */
+  --c-text-secondary: var(--p-gray-600);       /* 7.1:1 */
+  --c-text-disabled: var(--p-gray-400);        /* 본문 글자에 쓰지 않음 */
+  --c-text-link: var(--p-brand-600);
+  --c-text-brand: var(--p-brand-700);          /* 선택된 탭·칩 글자 */
+  --c-text-on-brand: var(--p-gray-0);
+  --c-border-default: var(--p-gray-200);
+  --c-border-strong: var(--p-gray-300);        /* 입력칸 · 보조 버튼 테두리 */
+  --c-border-brand: var(--p-brand-500);        /* 선택된 카드 테두리 */
+  --c-border-focus: #ffbf47;                   /* 키보드 초점 3px */
+
+  /* 심각도·상태: fg = 글자, bg = 연한 바탕 (fg는 bg 위에서도 4.5:1 이상) */
+  --c-severity-critical-fg: #c62828;
+  --c-severity-critical-bg: #fdecec;
+  --c-severity-high-fg: #c2410c;
+  --c-severity-high-bg: #fff1e8;
+  --c-severity-medium-fg: #9a6700;
+  --c-severity-medium-bg: #fff7e0;
+  --c-severity-low-fg: #52627a;
+  --c-severity-low-bg: #eef1f6;
+  --c-status-ok-fg: #0f7a3d;
+  --c-status-ok-bg: #e8f6ee;
+  /* (Figma에 없는 보조값) '모든 팝업 닫기' 같은 위험 버튼의 눌림색, 그래프 구간색 */
+  --c-bg-danger-hover: #a51f1f;
+  --c-zone-good: #abd1bb;
+  --c-zone-mid: #dccaa6;
+  --c-zone-bad: #ebb4b4;
+
+  /* ---------- 글자 ---------- */
+  --font: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "D2Coding", Consolas, "Courier New", monospace;
+
+  /* ---------- 간격 ---------- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* ---------- 모서리 ---------- */
+  --radius-sm: 6px;     /* 칩 · 뱃지 */
+  --radius-md: 10px;    /* 버튼 · 입력칸 · 목록 줄 */
+  --radius-lg: 16px;    /* 카드 · 팝업 */
+  --radius-full: 999px;
+
+  /* ---------- 그림자 ---------- */
+  --shadow-card: 0 1px 2px rgba(15, 27, 45, .05), 0 1px 3px rgba(15, 27, 45, .04);
+  --shadow-raised: 0 4px 12px rgba(15, 27, 45, .06), 0 12px 28px rgba(15, 27, 45, .08);
+  --shadow-popup: 0 8px 16px rgba(15, 27, 45, .08), 0 24px 48px rgba(15, 27, 45, .16);
+
+  /* ---------- 옛 이름 (새 변수를 가리킴, 정리가 끝나면 지움) ---------- */
+  --c-bg: var(--c-bg-canvas);
+  --c-surface: var(--c-bg-surface);
+  --c-text: var(--c-text-primary);
+  --c-text-2: var(--c-text-secondary);
+  --c-border: var(--c-border-default);
+  --c-primary: var(--c-bg-brand);
+  --c-primary-dark: var(--c-bg-brand-hover);
+  --c-focus: var(--c-border-focus);
+  --c-critical: var(--c-severity-critical-fg);
+  --c-high: var(--c-severity-high-fg);
+  --c-medium: var(--c-severity-medium-fg);
+  --c-low: var(--c-severity-low-fg);
+  --c-ok: var(--c-status-ok-fg);
+  --radius: var(--radius-md);
+  --shadow: var(--shadow-card);
+}
+
+/* 글자 스타일 (Figma 텍스트 스타일과 같은 이름) */
+.t-display { font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; }
+.t-h1 { font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: -.5px; }
+.t-h2 { font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: -.3px; }
+.t-h3 { font-size: 17px; font-weight: 700; line-height: 1.45; letter-spacing: -.2px; }
+.t-body-lg { font-size: 16px; font-weight: 400; line-height: 1.65; }
+.t-body { font-size: 15px; font-weight: 400; line-height: 1.6; }
+.t-body-strong { font-size: 15px; font-weight: 500; line-height: 1.6; }
+.t-label { font-size: 14px; font-weight: 500; line-height: 1.45; }
+.t-label-sm { font-size: 13px; font-weight: 500; line-height: 1.4; }
+.t-caption { font-size: 13px; font-weight: 400; line-height: 1.5; }
+.t-micro { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: .2px; }

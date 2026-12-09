@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/common :: head(${job.finished} ? '검사 실패' : '검사 중')}"></head>
 <body>
 <a th:replace="~{fragments/common :: skip}"></a>
-<header th:replace="~{fragments/common :: header}"></header>
+<header th:replace="~{fragments/common :: header('scan')}"></header>
 
 <main id="main" class="container narrow">
   <!-- 진행 중 -->

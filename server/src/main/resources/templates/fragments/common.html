@@ -5,20 +5,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${title} + ' | WebOps'">WebOps</title>
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
   <a th:fragment="skip" class="skip-link" href="#main">본문 바로가기</a>
 
-  <header th:fragment="header" class="site-header">
+  <!-- 공통 머리글 (Figma App Header 4:11). active: 'scan' 검사하기 · 'sites' 정기 검사 · '' 없음 -->
+  <header th:fragment="header(active)" class="site-header">
     <div class="header-inner">
-      <a class="brand" th:href="@{/}">WebOps <span class="brand-tag">가칭</span></a>
-      <span class="header-desc">웹사이트 품질 검사</span>
+      <a th:replace="~{fragments/common :: brand}"></a>
       <nav class="header-nav" aria-label="주 메뉴">
-        <a th:href="@{/}">검사하기</a>
-        <a th:href="@{/sites}">정기 검사</a>
+        <a th:href="@{/}" th:attr="aria-current=${active == 'scan'} ? 'page' : null">검사하기</a>
+        <a th:href="@{/sites}" th:unless="${publicSite == true}" th:attr="aria-current=${active == 'sites'} ? 'page' : null">정기 검사</a>
+        <a th:href="@{/} + '#recent'">최근 검사 기록</a>
       </nav>
     </div>
   </header>
+
+  <!-- 로고: 파란 W 표시 + WebOps + 설명 (결과 화면 머리글도 같이 씀) -->
+  <a th:fragment="brand" class="brand" th:href="@{/}">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-name">WebOps</span>
+    <span class="brand-desc">웹사이트 품질 검사</span>
+  </a>
 </body>
 </html>

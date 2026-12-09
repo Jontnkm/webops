@@ -336,6 +336,23 @@ public record ResultView(
         return QualityScore.scanScore(report);
     }
 
+    /** 결과 화면 남색 점수 카드: 원형 그래프 채움 길이 (보고서와 같은 원 r=52) */
+    public String scoreDash() {
+        return ReportCharts.dash(qualityScore());
+    }
+
+    /** 품질 점수 구간: good(80점 이상) / mid(50~79) / bad(50 미만) / none */
+    public String scoreGrade() {
+        return ReportCharts.grade(qualityScore());
+    }
+
+    /** 품질 점수 구간 이름: 양호 / 주의 / 위험 */
+    public String scoreGradeLabel() {
+        Integer s = qualityScore();
+        if (s == null) return "점수 없음";
+        return s >= 80 ? "양호" : s >= 50 ? "주의" : "위험";
+    }
+
     private static RuleGroup toGroup(List<Finding> items) {
         Finding first = items.get(0);
         RuleGuide.Guide guide = RuleGuide.find(first.ruleId());
@@ -673,9 +690,9 @@ public record ResultView(
         /** 막대 배경: 좋음(초록) → 개선 필요(노랑) → 나쁨(빨강) 구간 */
         public String zoneStyle() {
             return "background: linear-gradient(to right, "
-                    + "var(--zone-good) 0% " + goodPct + "%, "
-                    + "var(--zone-mid) " + goodPct + "% " + poorPct + "%, "
-                    + "var(--zone-bad) " + poorPct + "% 100%);";
+                    + "var(--c-zone-good) 0% " + goodPct + "%, "
+                    + "var(--c-zone-mid) " + goodPct + "% " + poorPct + "%, "
+                    + "var(--c-zone-bad) " + poorPct + "% 100%);";
         }
 
         public String valueStyle() {
@@ -729,6 +746,14 @@ public record ResultView(
         public String sevWidth(String severity) {
             long total = groups.stream().mapToLong(RuleGroup::count).sum();
             return total == 0 ? "width: 0%;" : "width: " + Math.round(sevCount(severity) * 1000.0 / total) / 10.0 + "%;";
+        }
+
+        /** 이 영역에서 가장 급한 심각도 (영역 타일의 '문제 n건' 글자색). 문제가 없으면 NONE */
+        public String worstSeverity() {
+            for (String s : List.of("CRITICAL", "HIGH", "MEDIUM", "LOW")) {
+                if (sevCount(s) > 0) return s;
+            }
+            return count() > 0 ? "HIGH" : "NONE";
         }
 
         /** 세부 항목이 영역 하나뿐인지 (접근성·로딩 속도·SEO) */

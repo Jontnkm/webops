@@ -7,7 +7,16 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * application.properties의 webops.* 설정값.
  */
 @ConfigurationProperties(prefix = "webops")
-public record WebOpsProperties(@DefaultValue Runner runner, @DefaultValue Scan scan, @DefaultValue Alert alert) {
+public record WebOpsProperties(@DefaultValue Runner runner, @DefaultValue Scan scan, @DefaultValue Alert alert,
+                               @DefaultValue PublicSite publicSite) {
+
+    /**
+     * 외부 공개 모드 (로그인 없이 인터넷에 열 때)
+     * enabled: 켜면 삭제·정기 검사 화면을 막고 삭제 버튼과 메뉴를 숨긴다
+     * scansPerHour: 한 사람(IP)이 1시간에 시작할 수 있는 검사 수
+     */
+    public record PublicSite(@DefaultValue("false") boolean enabled, @DefaultValue("6") int scansPerHour) {
+    }
 
     /**
      * 문제 발생 알림 메일

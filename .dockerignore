@@ -1,0 +1,11 @@
+**/node_modules
+**/target
+.git
+.tools
+data
+runner/output
+runner/test-pages
+demo
+docs
+*.log
+deploy/.env

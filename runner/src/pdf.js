@@ -35,7 +35,8 @@ async function main() {
       displayHeaderFooter: true,
       headerTemplate: '<div></div>',
       footerTemplate: FOOTER,
-      margin: { top: '14mm', bottom: '16mm', left: '12mm', right: '12mm' },
+      // 여백은 보고서 CSS의 @page가 정함 (1쪽 표지 띠는 종이 끝까지, 2쪽부터 위 14 · 아래 16 · 좌우 12mm)
+      preferCSSPageSize: true,
     });
     console.log(`저장: ${out}`);
     return 0;

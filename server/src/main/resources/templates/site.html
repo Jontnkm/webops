@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/common :: head(${site.name} + ' 품질 추이')}"></head>
 <body>
 <a th:replace="~{fragments/common :: skip}"></a>
-<header th:replace="~{fragments/common :: header}"></header>
+<header th:replace="~{fragments/common :: header('sites')}"></header>
 
 <main id="main" class="container">
   <p class="crumb"><a th:href="@{/sites}">정기 검사</a> ›</p>

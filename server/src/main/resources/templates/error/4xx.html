@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('요청을 처리할 수 없음')}"></head>
+<body>
+<a th:replace="~{fragments/common :: skip}"></a>
+<header th:replace="~{fragments/common :: header('')}"></header>
+<main id="main" class="container narrow">
+  <section class="card">
+    <h1 th:text="${status == 429} ? '잠시 뒤에 다시 시도해 주세요' : '요청을 처리할 수 없습니다'">요청을 처리할 수 없습니다</h1>
+    <p th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : '주소를 다시 확인해 주세요.'">안내 문구</p>
+    <a class="btn btn-primary" th:href="@{/}">처음으로</a>
+  </section>
+</main>
+</body>
+</html>

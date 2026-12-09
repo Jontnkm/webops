@@ -1,131 +1,132 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/common :: head('검사 결과')}"></head>
-<body>
+<body class="result-page">
 <a th:replace="~{fragments/common :: skip}"></a>
-<!-- 결과 화면 헤더: 왼쪽 로고, 오른쪽 버튼 -->
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" th:href="@{/}">WebOps <span class="brand-tag">가칭</span></a>
-    <span class="header-desc">웹사이트 품질 검사</span>
-    <div class="header-actions">
-      <form th:action="@{/scans}" method="post">
-        <input type="hidden" name="url" th:value="${job.url}">
-        <input type="hidden" name="lighthouse" th:value="${job.lighthouse}">
-        <input type="hidden" name="scope" th:value="${job.scope.code}">
-        <input type="hidden" name="posts" th:value="${job.allPosts} ? 'ALL' : 'LATEST'">
-        <input type="hidden" name="audit" th:value="${job.publicCheck} ? 'PUBLIC' : 'GENERAL'">
-        <input type="hidden" name="type" th:value="${job.type.name()}">
-        <input type="hidden" name="mobileUrl" th:value="${job.mobileUrl}">
-        <button type="submit" class="btn">다시 검사</button>
-      </form>
-      <a class="btn" th:href="@{/scans/{id}/report.json(id=${job.id})}" title="개발자용 원본 데이터(JSON)">원본 데이터</a>
-      <a class="btn btn-primary" th:href="@{/}">새 검사</a>
-      <!-- 맨 오른쪽: PDF 보고서 바로 받기 (만드는 데 몇 초 걸려 진행 표시). 웹접근성 점검이면 접근성 보고서(KWCAG 2.2) -->
-      <a class="btn btn-report" id="pdf-btn" data-pdf th:href="@{/scans/{id}/report.pdf(id=${job.id})}"
-         th:title="${job.type.name() == 'A11Y'} ? 'KWCAG 2.2 검사항목 기준으로 정리한 접근성 보고서 PDF를 내려받습니다' : '검사 결과를 A4 보고서로 정리한 PDF 파일을 내려받습니다'"><svg class="btn-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF 보고서 다운로드</a>
+<header th:replace="~{fragments/common :: header('scan')}"></header>
+
+<!-- 제목 줄 (Figma 9:274): 왼쪽 '검사 결과' · 주소 · 검사 정보, 오른쪽 버튼 (원본 데이터 · 다시 검사 · 새 검사 · PDF 보고서 다운로드) -->
+<div class="title-bar" th:with="target=${view.page != null ? view.page.pageUrl : job.url}">
+  <div class="tb-title">
+    <div class="tb-row">
+      <h1 class="tb-h1" title="문제를 찾아 고치는 작업 화면입니다. 고객에게 드릴 문서는 'PDF 보고서 다운로드'로 받으세요.">검사 결과</h1>
+      <span class="tb-url" th:text="${target}" th:title="${target}">https://www.example.com</span>
     </div>
+    <p class="tb-meta">
+      <th:block th:if="${view.multiPage}"><span th:text="'사이트 ' + ${#lists.size(view.pages)} + '페이지'">사이트 20페이지</span> · </th:block>
+      <span th:text="${job.type.label}">종합점검</span> ·
+      <th:block th:if="${job.publicCheck}"><span>공공기관 검사</span> · </th:block>
+      <span th:text="${#temporals.format(job.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-16 14:20</span> ·
+      <span th:text="'소요 ' + ${#numbers.formatDecimal(view.report.durationMs / 1000.0, 1, 1)} + '초'">소요 9.2초</span> ·
+      <span th:text="'검사 번호 ' + ${job.id}">검사 번호 J-…</span>
+    </p>
   </div>
-</header>
+  <div class="tb-actions">
+    <a class="btn btn-ghost" th:href="@{/scans/{id}/report.json(id=${job.id})}" title="개발자용 원본 데이터(JSON)">원본 데이터</a>
+    <form th:action="@{/scans}" method="post">
+      <input type="hidden" name="url" th:value="${job.url}">
+      <input type="hidden" name="lighthouse" th:value="${job.lighthouse}">
+      <input type="hidden" name="scope" th:value="${job.scope.code}">
+      <input type="hidden" name="posts" th:value="${job.allPosts} ? 'ALL' : 'LATEST'">
+      <input type="hidden" name="audit" th:value="${job.publicCheck} ? 'PUBLIC' : 'GENERAL'">
+      <input type="hidden" name="type" th:value="${job.type.name()}">
+      <input type="hidden" name="mobileUrl" th:value="${job.mobileUrl}">
+      <button type="submit" class="btn btn-secondary">다시 검사</button>
+    </form>
+    <a class="btn btn-secondary" th:href="@{/}">새 검사</a>
+    <!-- 맨 오른쪽: PDF 보고서 바로 받기 (만드는 데 몇 초 걸려 진행 표시). 웹접근성 점검이면 접근성 보고서(KWCAG 2.2) -->
+    <a class="btn btn-primary btn-report" id="pdf-btn" data-pdf th:href="@{/scans/{id}/report.pdf(id=${job.id})}"
+       th:title="${job.type.name() == 'A11Y'} ? 'KWCAG 2.2 검사항목 기준으로 정리한 접근성 보고서 PDF를 내려받습니다' : '검사 결과를 A4 보고서로 정리한 PDF 파일을 내려받습니다'">PDF 보고서 다운로드</a>
+  </div>
+</div>
 
 <main id="main" class="result-layout" th:with="page=${view.page}, summary=${view.report.summary}">
 
- <!-- ===== 왼쪽: 검사 결과 요약 ~ 로딩 속도 검사 결과 (따로 스크롤) ===== -->
+ <!-- ===== 왼쪽: 결과 요약 ~ 로딩 속도 검사 결과 (따로 스크롤) ===== -->
  <div class="pane pane-left" tabindex="0" aria-label="검사 결과 요약">
 
-  <!-- 검사 대상 · 날짜 · 소요 시간 · 검사 번호를 한 줄로 -->
-  <div class="result-line" th:with="target=${page != null ? page.pageUrl : job.url}">
-    <span class="eyebrow" title="문제를 찾아 고치는 작업 화면입니다. 고객에게 드릴 문서는 'PDF 보고서 다운로드'로 받으세요.">검사 결과</span>
-    <h1 class="target-url" th:text="${target}" th:title="${target}">https://www.example.com</h1>
-    <span class="result-meta">
-      <th:block th:if="${view.multiPage}"><span th:text="'사이트 ' + ${#lists.size(view.pages)} + '페이지'">사이트 20페이지</span><span class="dot" aria-hidden="true">·</span></th:block>
-      <span th:text="${job.type.label}">종합점검</span><span class="dot" aria-hidden="true">·</span><th:block th:if="${job.publicCheck}"><span>공공기관 검사</span><span class="dot" aria-hidden="true">·</span></th:block><span th:text="${#temporals.format(job.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-16 14:20</span><span class="dot" aria-hidden="true">·</span><span th:text="'소요 ' + ${#numbers.formatDecimal(view.report.durationMs / 1000.0, 1, 1)} + '초'">소요 9.2초</span>
-    </span>
-    <span class="result-id" th:text="'검사 번호 ' + ${job.id}" th:title="'검사 번호 ' + ${job.id}">검사 번호 J-…</span>
-  </div>
   <!-- 정기 검사 대상 사이트의 검사면: 품질 추이로 가는 길 -->
   <p class="site-link" th:if="${site != null}">
     <span class="tag-scheduled" th:text="${job.scheduled} ? '정기 검사' : '사이트 검사'">정기 검사</span>
     <a th:href="@{/sites/{id}(id=${site.siteId})}" th:text="${site.name} + ' 품질 추이 보기 ›'">사이트 품질 추이 보기</a>
   </p>
 
-  <!-- 요약 숫자: 무엇을 얼마나 검사했고, 문제가 몇 건인지 (영역별 결과는 아래 '영역별 검사 결과') -->
-  <section class="stats" aria-label="검사 요약">
-    <div class="stat" th:if="${view.multiPage}">
+  <!-- 요약 (Figma 9:291): 남색 품질 점수 카드(원형 그래프) + 숫자 카드 3개 -->
+  <section class="summary-row" aria-label="검사 요약" th:with="qs=${view.qualityScore}">
+    <div class="score-card">
+      <div class="gauge" role="img" th:attr="aria-label=${qs != null} ? '품질 점수 ' + ${qs} + '점 (100점 만점)' : '품질 점수 없음'">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="gauge-track" cx="60" cy="60" r="52"/>
+          <circle class="gauge-val" th:if="${qs != null and qs > 0}" cx="60" cy="60" r="52"
+                  transform="rotate(-90 60 60)" th:attr="stroke-dasharray=${view.scoreDash}"/>
+        </svg>
+        <span class="gauge-num" aria-hidden="true" th:text="${qs ?: '–'}">68</span>
+      </div>
+      <div class="score-text">
+        <span class="sc-label">품질 점수</span>
+        <span class="sc-grade">
+          <b th:text="${view.scoreGradeLabel}">주의</b>
+          <span class="sc-delta" th:if="${view.compared and view.comparison.scoreDelta != null}"
+                th:with="d=${view.comparison.scoreDelta}"
+                th:classappend="${d > 0} ? 'up' : (${d < 0} ? 'down' : 'same')"
+                th:text="${d > 0} ? '▲ ' + ${d} + '점' : (${d < 0} ? '▼ ' + ${-d} + '점' : '변화 없음')">▼ 7점</span>
+        </span>
+        <span class="sc-sub" th:text="(${view.compared and view.comparison.previousScore != null} ? '지난번 ' + ${view.comparison.previousScore} + '점 · ' : '') + '80점 이상 양호'">지난번 75점 · 80점 이상 양호</span>
+      </div>
+    </div>
+    <div class="stat-card" th:if="${view.multiPage}">
       <span class="stat-label">검사한 페이지</span>
-      <span class="stat-value"><span th:text="${#lists.size(view.pages)}">20</span><small>개</small></span>
-      <span class="stat-sub" th:text="${view.accessOk} ? '모두 정상 접속' : '접속 안 된 페이지 있음'">모두 정상 접속</span>
+      <span class="stat-value"><b th:text="${#lists.size(view.pages)}">20</b><small>개</small></span>
+      <span class="stat-note" th:text="${view.accessOk} ? '모두 정상 접속' : '접속 안 된 페이지 있음'">모두 정상 접속</span>
     </div>
-    <div class="stat" th:unless="${view.multiPage}">
+    <div class="stat-card" th:unless="${view.multiPage}">
       <span class="stat-label">페이지 접속</span>
-      <span class="stat-value" th:classappend="${view.accessOk} ? 'ok' : 'bad'" th:text="${view.accessLabel}">정상</span>
-      <span class="stat-sub" th:if="${page?.httpStatus != null}" th:text="'응답 코드 ' + ${page.httpStatus}">응답 코드 200</span>
+      <span class="stat-value"><b th:classappend="${view.accessOk} ? 'ok' : 'bad'" th:text="${view.accessLabel}">정상</b></span>
+      <span class="stat-note" th:text="${page?.httpStatus != null} ? '응답 코드 ' + ${page.httpStatus} : ' '">응답 코드 200</span>
     </div>
-    <div class="stat stat-strong">
+    <div class="stat-card">
       <span class="stat-label">발견된 문제</span>
-      <span class="stat-value"><span th:text="${summary.total}">10</span><small>건</small></span>
-      <span class="stat-sub">같은 자리 반복은 1건으로 셈</span>
+      <span class="stat-value"><b th:text="${summary.total}">10</b><small>건</small></span>
+      <span class="stat-note">같은 자리 반복은 1건으로 셈</span>
     </div>
-    <div class="stat">
+    <div class="stat-card">
       <span class="stat-label">직접 확인 필요</span>
-      <span class="stat-value"><span th:text="${summary.manualCheck}">0</span><small>건</small></span>
-      <span class="stat-sub">자동 판단이 어려운 항목</span>
+      <span class="stat-value"><b th:text="${summary.manualCheck}">0</b><small>건</small></span>
+      <span class="stat-note">자동 판단이 어려운 항목</span>
     </div>
   </section>
 
-  <!-- 지난 검사와 비교 (같은 주소 · 같은 검사 범위의 지난 검사가 있을 때) -->
-  <section class="compare" th:if="${view.compared}" aria-labelledby="compare-title" th:with="c=${view.comparison}">
-    <h2 id="compare-title">지난 검사와 비교
-      <span class="muted small">
+  <!-- 지난 검사와 비교 (Figma 9:322): 해결됨 · 새로 생김 · 그대로 -->
+  <section class="compare-band" th:if="${view.compared}" aria-labelledby="compare-title" th:with="c=${view.comparison}">
+    <div class="cb-head">
+      <h2 id="compare-title" class="cb-title">지난 검사와 비교</h2>
+      <p class="cb-sub">
         <span th:text="'지난 검사 ' + ${#temporals.format(c.previousAt, 'yyyy-MM-dd HH:mm')}">지난 검사 11-16 14:20</span> ·
         <a th:href="@{/scans/{id}(id=${c.previousJobId})}">지난 결과 보기</a>
-      </span>
-    </h2>
-    <ul class="compare-grid">
-      <li>
-        <button type="button" class="compare-item cmp-good" aria-haspopup="dialog" data-open="tpl-resolved" th:if="${c.resolvedCount > 0}">
-          <span class="compare-label">해결됨</span>
-          <span class="compare-value"><strong th:text="${c.resolvedCount}">12</strong><small>건</small></span>
-          <span class="compare-sub">지난번에 있던 문제가 없어짐</span>
-        </button>
-        <div class="compare-item cmp-zero" th:unless="${c.resolvedCount > 0}">
-          <span class="compare-label">해결됨</span>
-          <span class="compare-value"><strong>0</strong><small>건</small></span>
-          <span class="compare-sub">지난번에 있던 문제가 없어짐</span>
-        </div>
-      </li>
-      <li>
-        <button type="button" class="compare-item cmp-bad" aria-haspopup="dialog" data-open="tpl-new" th:if="${c.newCount > 0}">
-          <span class="compare-label">새로 생김</span>
-          <span class="compare-value"><strong th:text="${c.newCount}">3</strong><small>건</small></span>
-          <span class="compare-sub">지난번에 없던 문제</span>
-        </button>
-        <div class="compare-item cmp-zero" th:unless="${c.newCount > 0}">
-          <span class="compare-label">새로 생김</span>
-          <span class="compare-value"><strong>0</strong><small>건</small></span>
-          <span class="compare-sub">지난번에 없던 문제</span>
-        </div>
-      </li>
-      <li>
-        <div class="compare-item">
-          <span class="compare-label">그대로</span>
-          <span class="compare-value"><strong th:text="${c.keptCount}">20</strong><small>건</small></span>
-          <span class="compare-sub">아직 고쳐지지 않음</span>
-        </div>
-      </li>
-      <li>
-        <div class="compare-item">
-          <span class="compare-label">품질 점수</span>
-          <span class="compare-value">
-            <strong th:text="${c.currentScore ?: '-'}">85</strong><small>점</small>
-            <span class="delta" th:if="${c.scoreDelta != null}"
-                  th:classappend="${c.scoreDelta > 0} ? 'up' : (${c.scoreDelta < 0} ? 'down' : 'same')"
-                  th:text="${c.scoreDelta > 0} ? '+' + ${c.scoreDelta} : (${c.scoreDelta == 0} ? '변화 없음' : ${c.scoreDelta})">+5</span>
-          </span>
-          <span class="compare-sub" th:text="'지난번 ' + (${c.previousScore} ?: '-') + '점'">지난번 80점</span>
-        </div>
-      </li>
-    </ul>
+      </p>
+    </div>
+    <div class="cb-pills">
+      <button type="button" class="cb-pill cb-good" aria-haspopup="dialog" data-open="tpl-resolved" th:if="${c.resolvedCount > 0}">
+        <span class="cb-text"><span class="cb-label">해결됨</span><span class="cb-desc">지난번에 있던 문제가 없어짐</span></span>
+        <b class="cb-num" th:text="${c.resolvedCount}">12</b>
+      </button>
+      <div class="cb-pill cb-good" th:unless="${c.resolvedCount > 0}">
+        <span class="cb-text"><span class="cb-label">해결됨</span><span class="cb-desc">지난번에 있던 문제가 없어짐</span></span>
+        <b class="cb-num">0</b>
+      </div>
+      <button type="button" class="cb-pill cb-bad" aria-haspopup="dialog" data-open="tpl-new" th:if="${c.newCount > 0}">
+        <span class="cb-text"><span class="cb-label">새로 생김</span><span class="cb-desc">지난번에 없던 문제</span></span>
+        <b class="cb-num" th:text="${c.newCount}">3</b>
+      </button>
+      <div class="cb-pill cb-bad" th:unless="${c.newCount > 0}">
+        <span class="cb-text"><span class="cb-label">새로 생김</span><span class="cb-desc">지난번에 없던 문제</span></span>
+        <b class="cb-num">0</b>
+      </div>
+      <div class="cb-pill cb-same">
+        <span class="cb-text"><span class="cb-label">그대로</span><span class="cb-desc">아직 고쳐지지 않음</span></span>
+        <b class="cb-num" th:text="${c.keptCount}">20</b>
+      </div>
+    </div>
 
     <!-- 팝업: 해결된 문제 (지난 검사에만 있던 것) -->
     <template id="tpl-resolved">
@@ -167,12 +168,12 @@
       </div>
     </template>
   </section>
-  <p class="small muted compare-none" th:unless="${view.compared}">
+  <p class="compare-none" th:unless="${view.compared}">
     처음 검사한 주소라 비교할 지난 기록이 없습니다. 같은 주소 · 같은 검사 범위로 다시 검사하면 '해결됨 · 새로 생김'을 보여 줍니다.
   </p>
 
   <!-- 페이지별 점수표 (사이트 전체 검사일 때): 누르면 그 페이지에서 나온 문제를 팝업으로 -->
-  <section class="page-scores" th:if="${view.multiPage}" aria-labelledby="pages-title">
+  <section class="panel-card page-scores" th:if="${view.multiPage}" aria-labelledby="pages-title">
     <h2 id="pages-title">페이지별 점수표 <span class="muted small">검사한 순서 · 누르면 그 페이지의 문제를 볼 수 있습니다</span></h2>
     <ol class="page-list">
       <li th:each="p : ${view.pages}">
@@ -233,99 +234,97 @@
     </p>
   </section>
 
-  <!-- 영역별 검사 결과: ① 기능 결함 ② 접근성 ③ 로딩 속도 ④ SEO
-       문제가 있는 영역·항목을 누르면 오른쪽에서 그 문제만 보인다. 이상 없는 항목은 누를 수 없다. -->
-  <section class="checklist" aria-labelledby="checklist-title">
-    <h2 id="checklist-title">영역별 검사 결과 <span class="muted small">문제가 있는 항목을 누르면 오른쪽에서 그 문제만 볼 수 있습니다</span></h2>
+  <!-- 영역별 검사 결과 (Figma 9:341): 영역 타일 → 고른 영역의 세부 항목 줄
+       문제가 있는 타일·줄을 누르면 오른쪽에서 그 문제만 보인다. 이상 없는 타일·줄은 누를 수 없다. -->
+  <section class="panel-card area-board" aria-labelledby="checklist-title">
+    <div class="card-head">
+      <h2 id="checklist-title">영역별 검사 결과</h2>
+      <span class="card-note">문제가 있는 항목을 누르면 오른쪽에서 그 문제만 볼 수 있습니다</span>
+    </div>
 
-    <div class="area" th:each="a : ${view.areas}" th:classappend="${'area-' + a.tone}">
-      <!-- 머리: 번호 | 이름·설명 | 점수 칸(로딩 속도·SEO만, 나머지는 빈칸) | 상태 칸 — 네 영역 모두 같은 위치 -->
-      <div class="area-head">
-        <span class="area-no" th:text="${a.no}">1</span>
-        <div class="area-name">
-          <h3 th:text="${a.label}">기능 결함</h3>
-          <p th:text="${a.what}">사이트가 제대로 작동하는지</p>
-        </div>
-        <span class="area-score" th:classappend="${'score-' + a.scoreGrade}"
-              th:title="${a.score != null} ? 'Lighthouse 점수 ' + ${a.score} + '점 (100점 만점)' : null">
-          <th:block th:if="${a.score != null}"><span class="as-num"><b th:text="${a.score}">90</b><small>점</small></span><em>Lighthouse</em></th:block>
-        </span>
-        <!-- 문제 있음: 누르면 오른쪽에서 이 영역 문제만 / 이상 없음·측정 안 함: 같은 크기의 상태 표시(누를 수 없음) -->
-        <button type="button" class="area-action is-bad" th:if="${a.count > 0}" aria-pressed="false" aria-controls="issue-list"
-                th:attr="data-filter=${a.filterCode}, aria-label=${a.label} + ' 문제 ' + ${a.count} + '건만 보기'">
-          <span class="aa-text"><span class="aa-label">문제</span><b th:text="${a.count} + '건'">12건</b></span>
-          <span class="aa-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="area-tiles">
+      <th:block th:each="a : ${view.areas}">
+        <button type="button" class="area-tile" th:if="${a.count > 0}" aria-pressed="false" aria-controls="issue-list"
+                th:attr="data-filter=${a.filterCode}, data-area-tab=${a.code}, data-label=${a.label}, aria-label=${a.label} + ' 문제 ' + ${a.count} + '건만 보기'">
+          <span class="at-head"><span class="at-no" th:text="${a.no}">1</span><span class="at-name" th:text="${a.label}">기능 결함</span></span>
+          <span class="at-what" th:text="${a.what}">사이트가 제대로 작동하는지</span>
+          <span class="at-result" th:classappend="${'sev-text-' + #strings.toLowerCase(a.worstSeverity)}"
+                th:text="${a.score != null} ? ${a.score} + '점 · ' + ${a.count} + '건' : '문제 ' + ${a.count} + '건'">문제 9건</span>
         </button>
-        <span class="area-action" th:unless="${a.count > 0}" th:classappend="${a.measured} ? 'is-ok' : 'is-skip'">
-          <span class="aa-icon" aria-hidden="true">
-            <svg th:if="${a.measured}" viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <svg th:unless="${a.measured}" viewBox="0 0 16 16" width="12" height="12"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          </span><b th:text="${a.status}">이상 없음</b>
-        </span>
-      </div>
+        <div class="area-tile" th:unless="${a.count > 0}">
+          <span class="at-head"><span class="at-no" th:text="${a.no}">3</span><span class="at-name" th:text="${a.label}">로딩 속도</span></span>
+          <span class="at-what" th:text="${a.what}">화면이 빨리 뜨는지</span>
+          <span class="at-result" th:if="${a.score != null}" th:classappend="${'score-text-' + a.scoreGrade}" th:text="${a.score} + '점'">100점</span>
+          <span class="at-result" th:if="${a.score == null}" th:classappend="${a.measured} ? 'is-ok' : 'is-skip'" th:text="${a.status}">이상 없음</span>
+        </div>
+      </th:block>
+    </div>
 
-      <!-- 세부 항목 (기능 결함처럼 항목이 여럿인 영역만) -->
-      <ul class="check-grid" th:unless="${a.single}">
+    <!-- 고른 영역의 세부 항목 (문제가 있는 영역만, 처음에는 첫 번째 영역) -->
+    <th:block th:each="a : ${view.areas}">
+    <div class="area-detail" th:if="${a.count > 0}" th:attr="data-area-panel=${a.code}">
+      <p class="ad-head">
+        <strong><span class="ad-no" th:text="${a.no}">1</span><span th:text="${a.label}">기능 결함</span></strong>
+        <span th:text="${a.what} + ' · 문제 ' + ${a.count} + '건'">사이트가 제대로 작동하는지 · 문제 9건</span>
+      </p>
+      <!-- 세부 항목이 여럿인 영역 (기능 결함 · 보안 · 모바일 환경 · 필수 요소) -->
+      <ul class="ad-rows" th:unless="${a.single}">
         <li th:each="c : ${a.checks}">
-          <button type="button" class="check-item is-bad" th:if="${c.measured and c.count > 0}" aria-pressed="false" aria-controls="issue-list"
-                  th:attr="data-filter=${c.code}">
-            <span class="check-icon" aria-hidden="true">!</span>
-            <span class="check-body">
-              <span class="check-head">
-                <span class="check-label" th:text="${c.label}">깨진 링크</span>
-                <span class="check-status" th:text="${c.status}">3건</span>
-              </span>
-              <span class="check-what" th:text="${c.what}">설명</span>
-              <span class="check-note" th:text="${c.note ?: ' '}">메모</span>
+          <button type="button" class="ad-row is-bad" th:if="${c.measured and c.count > 0}" aria-pressed="false" aria-controls="issue-list"
+                  th:attr="data-filter=${c.code}, data-label=${c.label}">
+            <span class="ad-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 4v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="12" r="1.1" fill="currentColor"/></svg></span>
+            <span class="ad-text">
+              <span class="ad-title" th:text="${c.label}">깨진 링크</span>
+              <span class="ad-desc" th:text="${c.what} + (${c.note != null} ? ' · ' + ${c.note} : '')">설명 · 링크 13개 확인</span>
             </span>
+            <span class="ad-right"><span class="ad-result" th:text="${c.status}">2건</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <div class="check-item" th:unless="${c.measured and c.count > 0}" th:classappend="${c.measured} ? 'is-ok' : 'is-skip'">
-            <span class="check-icon" aria-hidden="true" th:text="${c.measured} ? '✓' : '–'">✓</span>
-            <span class="check-body">
-              <span class="check-head">
-                <strong class="check-label" th:text="${c.label}">깨진 링크</strong>
-                <span class="check-status" th:text="${c.status}">이상 없음</span>
-              </span>
-              <span class="check-what" th:text="${c.what}">설명</span>
-              <span class="check-note" th:text="${c.note ?: ' '}">메모</span>
+          <div class="ad-row" th:unless="${c.measured and c.count > 0}" th:classappend="${c.measured} ? 'is-ok' : 'is-skip'">
+            <span class="ad-ico" aria-hidden="true">
+              <svg th:if="${c.measured}" viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg th:unless="${c.measured}" viewBox="0 0 16 16" width="16" height="16"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </span>
+            <span class="ad-text">
+              <span class="ad-title" th:text="${c.label}">페이지 접속</span>
+              <span class="ad-desc" th:text="${c.what} + (${c.note != null} ? ' · ' + ${c.note} : '')">설명</span>
+            </span>
+            <span class="ad-right"><span class="ad-result" th:text="${c.status}">이상 없음</span></span>
           </div>
         </li>
       </ul>
-      <!-- 접근성 · 로딩 속도 · SEO: 이 영역에서 나온 문제 종류마다 카드. 누르면 오른쪽에서 그 문제만 본다 (값 G:묶음번호) -->
-      <ul class="check-grid" th:if="${a.single and !#lists.isEmpty(a.groups)}">
+      <!-- 접근성 · 로딩 속도 · SEO: 이 영역에서 나온 문제 종류마다 한 줄. 누르면 오른쪽에서 그 문제만 본다 (값 G:묶음번호) -->
+      <ul class="ad-rows" th:if="${a.single and !#lists.isEmpty(a.groups)}">
         <li th:each="g : ${a.groups}">
-          <button type="button" class="check-item is-bad" aria-pressed="false" aria-controls="issue-list"
+          <button type="button" class="ad-row is-bad" aria-pressed="false" aria-controls="issue-list"
                   th:attr="data-filter='G:' + ${g.id}, data-label=${g.title}">
-            <span class="check-icon" aria-hidden="true">!</span>
-            <span class="check-body">
-              <span class="check-head">
-                <span class="check-label" th:text="${g.title}">글자와 배경색 차이가 작아 읽기 어려움</span>
-                <span class="check-status">
-                  <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(g.severity)}" th:text="${g.severityLabel}">높음</span>
-                  <span th:text="${g.count} + '곳'">56곳</span>
-                </span>
-              </span>
-              <span class="check-what" th:if="${view.guideline(g) != null and view.guideline(g).hasKwcag}"
-                    th:text="'KWCAG ' + ${view.guideline(g).kwcagCode} + ' ' + ${view.guideline(g).kwcagName}">KWCAG 1.4.3 텍스트 콘텐츠의 명도 대비</span>
-              <span class="check-what" th:unless="${view.guideline(g) != null and view.guideline(g).hasKwcag}"
-                    th:text="'할 일: ' + ${g.action}">할 일</span>
-              <span class="check-note" th:text="${view.multiPage} ? '페이지 ' + ${g.pageCount} + '개' : ' '">페이지 54개</span>
+            <span class="ad-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 4v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="12" r="1.1" fill="currentColor"/></svg></span>
+            <span class="ad-text">
+              <span class="ad-title" th:text="${g.title}">글자와 배경색 차이가 작아 읽기 어려움</span>
+              <span class="ad-desc" th:if="${view.guideline(g) != null and view.guideline(g).hasKwcag}"
+                    th:text="'KWCAG ' + ${view.guideline(g).kwcagCode} + ' ' + ${view.guideline(g).kwcagName} + (${view.multiPage} ? ' · 페이지 ' + ${g.pageCount} + '개' : '')">KWCAG 1.4.3 텍스트 콘텐츠의 명도 대비</span>
+              <span class="ad-desc" th:unless="${view.guideline(g) != null and view.guideline(g).hasKwcag}"
+                    th:text="'할 일: ' + ${g.action} + (${view.multiPage} ? ' · 페이지 ' + ${g.pageCount} + '개' : '')">할 일</span>
+            </span>
+            <span class="ad-right">
+              <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(g.severity)}" th:text="${g.severityLabel}">높음</span>
+              <span class="ad-count" th:text="${g.count} + '곳'">56곳</span>
+              <svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
           </button>
         </li>
       </ul>
-      <!-- 항목이 하나뿐인 영역: 참고 한 줄 -->
       <p class="area-note" th:if="${a.single and a.score == null and a.checks[0].note != null}" th:text="${a.checks[0].note}">링크 120개 확인</p>
-      <p class="area-note" th:if="${!a.measured and (a.code == 'PERFORMANCE' or a.code == 'SEO')}">
-        첫 화면에서 '로딩 속도 · SEO 점수도 측정'을 체크하고 다시 검사하면 볼 수 있습니다.
-      </p>
     </div>
+    </th:block>
+    <p class="area-note" th:if="${#lists.isEmpty(view.areas.?[count > 0])}">모든 영역에서 자동 검사로 찾은 문제가 없습니다.</p>
+    <p class="area-note" th:if="${!#lists.isEmpty(view.areas.?[!measured and (code == 'PERFORMANCE' or code == 'SEO')])}">
+      로딩 속도 · SEO는 이번 검사에서 측정하지 않았습니다. 로딩속도 점검이나 SEO 점검으로 검사하면 볼 수 있습니다.
+    </p>
   </section>
 
   <!-- 접근성 지침(KWCAG 2.2) 검사항목 33개: 공공기관 점검 번호로 정리
        문제가 있는 항목을 누르면 오른쪽에서 그 항목 문제만 본다 (값 K:번호). 자동으로 판단 못 하는 항목은 직접 확인 방법을 함께 보여 준다. -->
-  <section class="kwcag-board" aria-labelledby="kwcag-title" th:with="kv=${view.kwcag}" th:if="${view.kwcag.measured}">
+  <section class="panel-card kwcag-board" aria-labelledby="kwcag-title" th:with="kv=${view.kwcag}" th:if="${view.kwcag.measured}">
     <div class="kb-head">
       <h2 id="kwcag-title">접근성 지침 검사항목 <span class="muted small">KWCAG 2.2 · 33개 항목</span></h2>
       <!-- 접근성만 따로 (종합점검일 때만. 웹접근성 점검은 머리글의 'PDF 보고서 다운로드'가 곧 접근성 보고서) -->
@@ -428,167 +427,165 @@
     </p>
   </section>
 
-  <!-- 로딩 속도 검사 결과 (측정했을 때만): 지표별 막대 그래프 + 기준선 -->
-  <section class="perf" th:unless="${#lists.isEmpty(view.metrics)}" aria-labelledby="perf-title">
-    <h2 id="perf-title">로딩 속도 검사 결과 <span class="muted small">PC 화면 기준</span></h2>
-
+  <!-- 로딩 속도 검사 결과 (Figma 9:486, 측정했을 때만): 지표마다 좋음 · 개선 필요 · 나쁨 구간 막대 + 이 사이트 위치. 줄을 누르면 개선 방법 팝업 -->
+  <section class="panel-card perf" th:unless="${#lists.isEmpty(view.metrics)}" aria-labelledby="perf-title">
+    <div class="card-head">
+      <h2 id="perf-title">로딩 속도 검사 결과</h2>
+      <span class="card-note">PC 화면 기준 · 기준선은 Lighthouse PC 평가 기준 (평균값 아님)</span>
+    </div>
     <ul class="perf-legend" aria-label="그래프 보는 법">
       <li><span class="lg lg-good"></span>좋음</li>
       <li><span class="lg lg-mid"></span>개선 필요</li>
       <li><span class="lg lg-bad"></span>나쁨</li>
       <li><span class="lg lg-marker"></span>이 사이트</li>
     </ul>
-
-    <div class="metric-list">
-      <div class="metric" th:each="m : ${view.metrics}">
-        <div class="metric-head">
-          <div>
-            <strong class="metric-label" th:text="${m.label}">첫 화면이 보이기까지</strong>
-            <span class="metric-what" th:text="${m.what}">설명</span>
-          </div>
-          <div class="metric-result">
-            <span class="metric-value" th:text="${m.value}">1.3초</span>
-            <span class="rating" th:classappend="${'rating-' + #strings.toLowerCase(m.rating)}" th:text="${m.ratingLabel}">좋음</span>
-          </div>
-        </div>
-        <div class="meter" role="img"
-             th:attr="aria-label=${m.label} + ' ' + ${m.value} + ', 평가 ' + ${m.ratingLabel} + ', 좋음 기준 ' + ${m.goodLabel} + ', 보통 기준 ' + ${m.poorLabel}">
-          <div class="meter-bar" th:style="${m.zoneStyle}"></div>
-          <div class="meter-marker" th:if="${m.valuePct != null}" th:style="${m.valueStyle}">
-            <span class="meter-marker-label" th:text="${m.value}">1.3초</span>
-          </div>
-          <div class="meter-tick" th:style="${m.goodStyle}">
-            <span th:text="'좋음 기준 ' + ${m.goodLabel}">좋음 기준 0.9초</span>
-          </div>
-          <div class="meter-tick tick-poor" th:style="${m.poorStyle}">
-            <span th:text="'보통 기준 ' + ${m.poorLabel}">보통 기준 1.6초</span>
-          </div>
-        </div>
-        <div class="metric-foot">
-          <span class="metric-found" th:unless="${#lists.isEmpty(m.related)}"
-                th:text="'이 페이지에서 찾은 원인 ' + ${#lists.size(m.related)} + '가지'">찾은 원인 2가지</span>
-          <button type="button" class="btn btn-sm" aria-haspopup="dialog"
-                  th:attr="data-open='tpl-m-' + ${m.key}">개선 방법 보기</button>
-        </div>
-
-        <!-- 팝업에 들어갈 내용 (화면에는 보이지 않음) -->
-        <template th:id="'tpl-m-' + ${m.key}">
-          <div class="detail" th:attr="data-title=${m.label} + ' 개선 방법'">
-            <div class="detail-meta">
-              <span class="rating" th:classappend="${'rating-' + #strings.toLowerCase(m.rating)}" th:text="${m.ratingLabel}">좋음</span>
-              <span>현재 <strong th:text="${m.value}">1.3초</strong></span>
-              <span class="muted" th:text="'좋음 기준 ' + ${m.goodLabel} + ' · 보통 기준 ' + ${m.poorLabel}">기준</span>
-            </div>
-            <div class="guide">
-              <div class="guide-row">
-                <p class="guide-label">측정 내용</p>
-                <p th:text="${m.what}">설명</p>
+    <ul class="metric-list">
+      <li th:each="m : ${view.metrics}">
+        <button type="button" class="metric-row" aria-haspopup="dialog" th:attr="data-open='tpl-m-' + ${m.key}">
+          <span class="mr-text">
+            <span class="mr-label" th:text="${m.label}">첫 화면이 보이기까지</span>
+            <span class="mr-what" th:text="${m.what}">설명</span>
+          </span>
+          <span class="mr-bar" role="img"
+                th:attr="aria-label=${m.label} + ' ' + ${m.value} + ', 평가 ' + ${m.ratingLabel} + ', 좋음 기준 ' + ${m.goodLabel} + ', 보통 기준 ' + ${m.poorLabel}">
+            <span class="mr-zones" th:style="${m.zoneStyle}"></span>
+            <span class="mr-marker" th:if="${m.valuePct != null}" th:style="${m.valueStyle}"></span>
+          </span>
+          <span class="mr-value">
+            <b th:text="${m.value}">1.3초</b>
+            <span class="mr-rating" th:classappend="${'rating-' + #strings.toLowerCase(m.rating)}" th:text="${m.ratingLabel}">좋음</span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+          <!-- 팝업에 들어갈 내용 (화면에는 보이지 않음) -->
+          <template th:id="'tpl-m-' + ${m.key}">
+            <div class="detail" th:attr="data-title=${m.label} + ' 개선 방법'">
+              <div class="detail-meta">
+                <span class="rating" th:classappend="${'rating-' + #strings.toLowerCase(m.rating)}" th:text="${m.ratingLabel}">좋음</span>
+                <span>현재 <strong th:text="${m.value}">1.3초</strong></span>
+                <span class="muted" th:text="'좋음 기준 ' + ${m.goodLabel} + ' · 보통 기준 ' + ${m.poorLabel}">기준</span>
               </div>
-              <div class="guide-row">
-                <p class="guide-label">현재 상태</p>
-                <p th:text="${m.status}">상태</p>
+              <div class="guide">
+                <div class="guide-row">
+                  <p class="guide-label">측정 내용</p>
+                  <p th:text="${m.what}">설명</p>
+                </div>
+                <div class="guide-row">
+                  <p class="guide-label">현재 상태</p>
+                  <p th:text="${m.status}">상태</p>
+                </div>
+                <div class="guide-row guide-fix">
+                  <p class="guide-label">해결 방법</p>
+                  <ul class="tip-list">
+                    <li th:each="t : ${m.tips}" th:text="${t}">방법</li>
+                  </ul>
+                </div>
               </div>
-              <div class="guide-row guide-fix">
-                <p class="guide-label">해결 방법</p>
-                <ul class="tip-list">
-                  <li th:each="t : ${m.tips}" th:text="${t}">방법</li>
+              <div class="related" th:unless="${#lists.isEmpty(m.related)}">
+                <p class="guide-label">이 페이지에서 찾은 원인 <span class="muted">누르면 고칠 곳과 추천 개선 방안을 볼 수 있습니다</span></p>
+                <ul class="related-list">
+                  <li th:each="r : ${m.related}">
+                    <button type="button" class="related-item" th:attr="data-open='tpl-' + ${r.id}">
+                      <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(r.severity)}" th:text="${r.severityLabel}">보통</span>
+                      <span class="related-title" th:text="${r.title}">원인</span>
+                      <span class="related-count" th:text="${r.count} + '곳'">2곳</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  </li>
                 </ul>
               </div>
+              <p class="small muted" th:if="${#lists.isEmpty(m.related)}">
+                이 페이지에서 0.1초 이상 줄일 수 있는 뚜렷한 원인은 찾지 못했습니다. 위의 일반적인 방법을 참고하세요.
+              </p>
             </div>
-            <div class="related" th:unless="${#lists.isEmpty(m.related)}">
-              <p class="guide-label">이 페이지에서 찾은 원인 <span class="muted">누르면 고칠 곳과 추천 개선 방안을 볼 수 있습니다</span></p>
-              <ul class="related-list">
-                <li th:each="r : ${m.related}">
-                  <button type="button" class="related-item" th:attr="data-open='tpl-' + ${r.id}">
-                    <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(r.severity)}" th:text="${r.severityLabel}">보통</span>
-                    <span class="related-title" th:text="${r.title}">원인</span>
-                    <span class="related-count" th:text="${r.count} + '곳'">2곳</span>
-                    <span aria-hidden="true">›</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
-            <p class="small muted" th:if="${#lists.isEmpty(m.related)}">
-              이 페이지에서 0.1초 이상 줄일 수 있는 뚜렷한 원인은 찾지 못했습니다. 위의 일반적인 방법을 참고하세요.
-            </p>
-          </div>
-        </template>
-      </div>
-    </div>
-    <p class="small muted perf-note">
-      기준선은 Lighthouse의 PC 평가 기준입니다. 실제 웹사이트 측정 자료(HTTP Archive)를 바탕으로 정해졌으며,
+          </template>
+      </li>
+    </ul>
+    <p class="perf-note">
+      줄을 누르면 개선 방법을 볼 수 있습니다. 기준선은 Lighthouse의 PC 평가 기준입니다. 실제 웹사이트 측정 자료(HTTP Archive)를 바탕으로 정해졌으며,
       '좋음 기준'보다 빠르면 좋음, '보통 기준'보다 느리면 나쁨으로 평가합니다. 평균값이 아니라 평가 기준입니다.
     </p>
   </section>
 
  </div>
 
- <!-- ===== 오른쪽: 개선 방안 ~ 문제 목록 (따로 스크롤) ===== -->
+ <!-- ===== 오른쪽 (Figma 10:372): 심각도 탭 → 유형 칩 → 개선 방안 → 전체 문제 (따로 스크롤) ===== -->
  <div class="pane pane-right" id="pane-right" tabindex="0" aria-label="개선 방안과 문제 목록">
 
-  <!-- 걸러 보기 · 정렬 (오른쪽 상단 고정): 개선 방안과 문제 목록에 함께 적용된다.
-       선택지 옆 건수는 다른 상자에서 고른 조건에 맞춰 바뀐다 (예: 유형 '접근성'이면 심각도 건수도 접근성 안에서) -->
+  <!-- 걸러 보기 (오른쪽 맨 위 고정): 개선 방안과 문제 목록에 함께 적용. 옆 숫자는 다른 조건 안에서 다시 센다 -->
   <div class="filter-panel" role="group" aria-label="개선 방안과 문제 목록 걸러 보기">
-    <label class="fsel">
-      <span class="fsel-label">유형</span>
-      <select id="f-cat" aria-controls="issue-list">
-        <option value="ALL" data-label="전체 유형" th:text="'전체 유형 ' + ${summary.total} + '건'">전체 유형 50건</option>
-        <!-- 영역별 묶음: 기능 결함(전체 + 세부 항목) · 접근성 · 로딩 속도 · SEO · 기타(직접 확인 필요) -->
-        <optgroup th:each="og : ${view.typeOptionGroups}" th:label="${og.label}">
-          <option th:if="${og.all != null}" th:value="${og.all.code}" th:attr="data-label=${og.all.label}"
-                  th:text="${og.all.label} + ' ' + ${og.all.count} + '건'">기능 결함 전체 8건</option>
-          <option th:each="o : ${og.options}" th:value="${o.code}" th:attr="data-label=${o.label}"
-                  th:text="${o.label} + ' ' + ${o.count} + '건'">깨진 링크 3건</option>
-        </optgroup>
-      </select>
-    </label>
-    <label class="fsel">
-      <span class="fsel-label">심각도</span>
-      <select id="f-sev" aria-controls="issue-list">
-        <option value="ALL" data-label="전체" th:text="'전체 ' + ${summary.total} + '건'">전체 50건</option>
-        <option th:each="o : ${view.severityOptions}" th:value="${o.code}" th:attr="data-label=${o.label}"
-                th:disabled="${o.count == 0}" th:text="${o.label} + ' ' + ${o.count} + '건'">심각 4건</option>
-      </select>
-    </label>
-    <label class="fsel">
-      <span class="fsel-label">정렬</span>
-      <select id="f-sort" aria-controls="issue-list">
-        <option value="priority">급한 순</option>
-        <option value="count">많이 발견된 순</option>
-        <option value="type">유형 순</option>
-      </select>
-    </label>
-    <button type="button" class="btn btn-sm" id="f-reset" hidden>처음 상태로</button>
+    <div class="sev-seg" role="group" aria-label="심각도">
+      <button type="button" class="seg-btn" data-sev="ALL" data-label="전체" aria-pressed="true">전체 <b th:text="${summary.total}">23</b></button>
+      <button type="button" class="seg-btn" th:each="o : ${view.severityOptions}" aria-pressed="false"
+              th:classappend="${'sev-' + #strings.toLowerCase(o.code)}" th:attr="data-sev=${o.code}, data-label=${o.label}">
+        <th:block th:text="${o.label}">심각</th:block> <b th:text="${o.count}">4</b></button>
+    </div>
+    <div class="type-chips" role="group" aria-label="유형">
+      <button type="button" class="chip" data-filter="ALL" data-label="전체 유형" aria-pressed="true" aria-controls="issue-list">전체 유형 <b th:text="${summary.total}">23</b></button>
+      <th:block th:each="a : ${view.areas}">
+        <button type="button" class="chip" th:if="${a.count > 0}" aria-pressed="false" aria-controls="issue-list"
+                th:attr="data-filter=${a.filterCode}, data-label=${a.label}"><th:block th:text="${a.label}">기능 결함</th:block> <b th:text="${a.count}">9</b></button>
+      </th:block>
+      <button type="button" class="chip" th:if="${summary.manualCheck > 0}" data-filter="MANUAL" data-label="직접 확인 필요"
+              aria-pressed="false" aria-controls="issue-list">직접 확인 필요 <b th:text="${summary.manualCheck}">1</b></button>
+      <button type="button" class="chip-reset" id="f-reset" hidden>처음 상태로</button>
+    </div>
+    <!-- 고른 유형의 이름을 찾는 데 쓰는 목록 (화면에는 보이지 않음: 왼쪽 카드·칩으로 고른다) -->
+    <select id="f-cat" hidden aria-hidden="true" tabindex="-1">
+      <option value="ALL" data-label="전체 유형">전체 유형</option>
+      <optgroup th:each="og : ${view.typeOptionGroups}" th:label="${og.label}">
+        <option th:if="${og.all != null}" th:value="${og.all.code}" th:attr="data-label=${og.all.label}" th:text="${og.all.label}">기능 결함 전체</option>
+        <option th:each="o : ${og.options}" th:value="${o.code}" th:attr="data-label=${o.label}" th:text="${o.label}">깨진 링크</option>
+      </optgroup>
+    </select>
   </div>
 
-  <!-- 개선 방안: 급한 순서대로 할 일 -->
+  <!-- 개선 방안: 급한 순서대로 할 일 (6가지까지 보이고 나머지는 '더 보기') -->
   <section class="plan" th:unless="${#lists.isEmpty(view.plan)}" aria-labelledby="plan-title">
-    <h2 id="plan-title">개선 방안 <span class="muted small" id="plan-count" th:text="${#lists.size(view.plan)} + '가지'">12가지</span>
-      <span class="muted small">번호는 급한 순서 · 누르면 원인과 해결 방법이 팝업으로 열림</span></h2>
+    <div class="list-head">
+      <h2 id="plan-title">개선 방안 <span class="lh-count" id="plan-count" th:text="${#lists.size(view.plan)} + '가지'">12가지</span></h2>
+      <label class="sort-wrap"><span class="sr-only">정렬</span>
+        <select id="f-sort" class="sort-select" aria-controls="issue-list">
+          <option value="priority">급한 순</option>
+          <option value="count">많이 발견된 순</option>
+          <option value="type">유형 순</option>
+        </select>
+      </label>
+    </div>
+    <p class="list-note">번호는 급한 순서 · 누르면 원인과 해결 방법이 팝업으로 열림</p>
     <ol class="plan-list" id="plan-list">
       <li th:each="p, st : ${view.plan}" class="plan-row"
           th:attr="data-sev=${p.severity}, data-cat=${p.category}, data-area=${view.areaCode(p.category)}, data-gid=${p.groupId}, data-kwcag=${view.kwcagCodeOf(p.groupId)}, data-count=${p.count}, data-order=${st.index}, data-catrank=${view.catRank(p.category)}">
         <button type="button" class="plan-item" aria-haspopup="dialog" th:attr="data-goto=${p.groupId}">
           <span class="plan-rank" th:text="${p.rank}">1</span>
-          <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(p.severity)}" th:text="${p.severityLabel}">심각</span>
-          <span class="plan-action" th:text="${p.action}">버튼에 이름 넣기</span>
-          <span class="plan-meta">
-            <span th:text="${p.count} + '곳'">3곳</span> ·
-            <span th:text="${p.categoryLabel}">접근성</span>
+          <span class="plan-text">
+            <span class="plan-action" th:text="${p.action}">버튼에 이름 넣기</span>
+            <span class="plan-meta" th:text="${p.count} + '곳 · ' + ${p.categoryLabel}">3곳 · 접근성</span>
           </span>
+          <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(p.severity)}" th:text="${p.severityLabel}">심각</span>
+          <svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </li>
     </ol>
+    <button type="button" class="list-more" id="plan-more" aria-controls="plan-list" aria-expanded="false" hidden>나머지 <span id="plan-more-n">11</span>가지 더 보기</button>
     <p class="empty small" id="plan-empty" hidden>선택한 조건에 해당하는 개선 방안이 없습니다.</p>
   </section>
 
-  <!-- 문제 목록 -->
+  <!-- 전체 문제 -->
   <section id="issues" class="issues" aria-labelledby="issues-title">
-    <div class="issues-head">
+    <div class="list-head">
       <h2 id="issues-title">
         <span id="filter-title">전체 문제</span>
-        <span class="muted" id="filter-count" th:text="${view.issueCount} + '건'">10건</span>
+        <span class="lh-count" id="filter-count" th:text="${view.issueCount} + '건'">10건</span>
       </h2>
+      <!-- 개선 방안이 없을 때만 정렬을 여기에 -->
+      <label class="sort-wrap" th:if="${#lists.isEmpty(view.plan)}"><span class="sr-only">정렬</span>
+        <select id="f-sort" class="sort-select" aria-controls="issue-list">
+          <option value="priority">급한 순</option>
+          <option value="count">많이 발견된 순</option>
+          <option value="type">유형 순</option>
+        </select>
+      </label>
     </div>
 
     <p class="empty" id="empty-msg" th:hidden="${view.issueCount > 0}">발견된 문제가 없습니다.</p>
@@ -597,23 +594,22 @@
       <article class="group" th:each="g, st : ${view.groups}" th:id="${g.id}"
                th:attr="data-cat=${g.filterCode}, data-area=${view.areaCode(g.category)}, data-gid=${g.id}, data-kwcag=${view.kwcagCode(g)}, data-sev=${g.severity}, data-count=${g.count}, data-order=${st.index}, data-catrank=${g.manual ? 99 : view.catRank(g.category)}"
                th:hidden="${g.manual}">
-        <!-- 목록 한 줄: 누르면 팝업으로 상세 내용 -->
+        <!-- 목록 한 줄 (Figma Issue Row 4:134): 심각도 · 분류 / 제목 · 건수 · 화살표. 누르면 팝업으로 상세 내용 -->
         <button type="button" class="group-row" aria-haspopup="dialog" th:attr="data-open='tpl-' + ${g.id}">
           <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(g.severity)}" th:text="${g.severityLabel}">심각</span>
-          <span class="group-cat" th:text="${g.categoryLabel}">접근성</span>
-          <span class="group-title" th:text="${g.title}">이미지에 설명 글(대체 텍스트)이 없음</span>
-          <!-- 접근성: 어느 지침 항목인지 목록에서도 바로 보이게 -->
-          <span class="kwcag-chip" th:if="${view.guideline(g) != null}" th:with="gl=${view.guideline(g)}"
-                th:text="${gl.hasKwcag} ? 'KWCAG ' + ${gl.kwcagCode} : 'WCAG ' + ${gl.wcagCode}"
-                th:title="${gl.hasKwcag} ? ${gl.kwcagCode} + ' ' + ${gl.kwcagName} : 'WCAG ' + ${gl.wcagCode} + ' ' + ${gl.wcagName}">KWCAG 1.1.1</span>
-          <span class="new-badge" th:if="${view.newIn(g) > 0}" th:text="'새로 ' + ${view.newIn(g)}">새로 2</span>
+          <span class="group-text">
+            <span class="group-cat" th:text="${g.categoryLabel}">접근성</span>
+            <span class="group-title"><th:block th:text="${g.title}">이미지에 설명 글(대체 텍스트)이 없음</th:block><span class="gt-extra" th:if="${view.guideline(g) != null}" th:with="gl=${view.guideline(g)}"
+                  th:text="${gl.hasKwcag} ? ' · KWCAG ' + ${gl.kwcagCode} : ' · WCAG ' + ${gl.wcagCode}"
+                  th:title="${gl.hasKwcag} ? ${gl.kwcagCode} + ' ' + ${gl.kwcagName} : 'WCAG ' + ${gl.wcagCode} + ' ' + ${gl.wcagName}"> · KWCAG 1.1.1</span><span class="gt-new" th:if="${view.newIn(g) > 0}"
+                  th:text="' · 새로 생김 ' + ${view.newIn(g)} + '곳'"> · 새로 생김</span></span>
+          </span>
           <span class="group-count" th:text="${g.count} + '건'">3건</span>
-          <span class="group-arrow" aria-hidden="true">›</span>
+          <svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-
         <!-- 팝업에 들어갈 상세 내용 (화면에는 보이지 않음) -->
         <template th:id="'tpl-' + ${g.id}">
-        <div class="detail" th:attr="data-title=${g.title}">
+        <div class="detail" th:attr="data-title=${g.title}, data-sev=${g.severity}, data-sev-label=${g.severityLabel}">
           <div class="detail-meta">
             <span class="sev-badge" th:classappend="${'sev-' + #strings.toLowerCase(g.severity)}" th:text="${g.severityLabel}">심각</span>
             <span th:text="${g.categoryLabel}">접근성</span>
@@ -653,7 +649,6 @@
                   <p class="ex-label ex-bad">고치기 전</p>
                   <pre th:text="${g.exampleBefore}">&lt;img src="a.jpg"&gt;</pre>
                 </div>
-                <div class="ex-divider" th:if="${g.exampleBefore}" aria-hidden="true"><span>→</span></div>
                 <div class="ex-col ex-col-good">
                   <p class="ex-label ex-good" th:text="${g.exampleBefore != null} ? '고친 후' : '예시 코드'">고친 후</p>
                   <pre th:text="${g.exampleAfter}">&lt;img src="a.jpg" alt="설명"&gt;</pre>
@@ -743,17 +738,17 @@
  </div>
 </main>
 
-<!-- 상세 팝업 틀: 열 때마다 복사해서 새 팝업을 만든다 (여러 개를 겹쳐 열 수 있음, 어둡게 가리지 않고 그림자만) -->
+<!-- 상세 팝업 틀 (Figma Popup 4:148): 열 때마다 복사해서 새 팝업을 만든다 (여러 개를 겹쳐 열 수 있음, 어둡게 가리지 않고 그림자만) -->
 <template id="dialog-shell">
   <dialog class="detail-dialog">
     <div class="dialog-head">
+      <span class="dialog-sev"></span>
       <h2 class="dialog-title" tabindex="-1">상세</h2>
-      <button type="button" class="dialog-close" aria-label="닫기">×</button>
+      <button type="button" class="dialog-close" aria-label="닫기"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="dialog-body"></div>
   </dialog>
 </template>
-
 <!-- 팝업이 3개 이상 열려 있으면 오른쪽 아래에 '모든 팝업 닫기' (사용자 요청 11/19) -->
 <button type="button" id="close-all-popups" class="close-all-popups" hidden>
   <span class="cap-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
@@ -762,16 +757,21 @@
 </button>
 
 <script>
-  // 오른쪽 위 선택 상자(유형 · 심각도 · 정렬)와 왼쪽 검사 항목 카드로 개선 방안 · 문제 목록을 걸러 보고 정렬한다 (새로고침 없음).
+  // 오른쪽 위 심각도 탭 · 유형 칩, 정렬 상자, 왼쪽 영역 타일 · 세부 항목 줄로 개선 방안 · 문제 목록을 걸러 보고 정렬한다 (새로고침 없음).
   (() => {
     const groups = [...document.querySelectorAll('.group')];
     const planRows = [...document.querySelectorAll('.plan-row')];
     const planList = document.getElementById('plan-list');
     const groupList = document.getElementById('issue-list');
     const cardButtons = [...document.querySelectorAll('button[data-filter]')];
+    const chips = [...document.querySelectorAll('.type-chips .chip')];
+    const segBtns = [...document.querySelectorAll('.sev-seg .seg-btn')];
     const catSel = document.getElementById('f-cat');
-    const sevSel = document.getElementById('f-sev');
     const sortSel = document.getElementById('f-sort');
+    const planMore = document.getElementById('plan-more');
+    const planMoreN = document.getElementById('plan-more-n');
+    const PLAN_LIMIT = 6;    // 개선 방안은 6가지까지 보이고 나머지는 '더 보기'
+    let planOpen = false;
     const resetBtn = document.getElementById('f-reset');
     const titleEl = document.getElementById('filter-title');
     const countEl = document.getElementById('filter-count');
@@ -805,18 +805,30 @@
       if (list) [...items].sort(SORTS[state.sort]).forEach((el) => list.append(el));
     };
 
-    // 선택지 옆 건수: 다른 상자에서 고른 조건 안에서 센다. 0건이면 고를 수 없게 (지금 고른 것은 예외)
+    // 탭 · 칩 옆 숫자: 다른 조건 안에서 센다 (예: 유형 '접근성'이면 심각도 숫자도 접근성 안에서). 0건이면 누를 수 없게 (지금 고른 것은 예외)
     function refreshOptions() {
-      for (const o of catSel.options) {
-        const n = sumOf((g) => catMatch(g, o.value) && sevMatch(g.dataset.sev));
-        o.textContent = o.dataset.label + ' ' + n + '건';
-        o.disabled = n === 0 && o.value !== 'ALL' && o.value !== state.cat;
+      for (const c of chips) {
+        const n = sumOf((g) => catMatch(g, c.dataset.filter) && sevMatch(g.dataset.sev));
+        c.querySelector('b').textContent = n;
+        c.disabled = n === 0 && c.dataset.filter !== 'ALL' && c.dataset.filter !== state.cat;
       }
-      for (const o of sevSel.options) {
-        const n = sumOf((g) => catMatch(g) && sevMatch(g.dataset.sev, o.value));
-        o.textContent = o.dataset.label + ' ' + n + '건';
-        o.disabled = n === 0 && o.value !== 'ALL' && o.value !== state.sev;
+      for (const b of segBtns) {
+        const n = sumOf((g) => catMatch(g) && sevMatch(g.dataset.sev, b.dataset.sev));
+        b.querySelector('b').textContent = n;
+        b.disabled = n === 0 && b.dataset.sev !== 'ALL' && b.dataset.sev !== state.sev;
       }
+    }
+
+    // 개선 방안: 조건에 맞는 것 중 앞의 6가지만 보이고, 나머지는 '나머지 n가지 더 보기'로 펼친다
+    function limitPlan() {
+      const shown = [...planList?.children ?? []].filter((li) => !li.hidden);
+      const extra = Math.max(0, shown.length - PLAN_LIMIT);
+      shown.forEach((li, i) => { if (!planOpen && i >= PLAN_LIMIT) li.hidden = true; });
+      if (!planMore) return;
+      planMore.hidden = extra === 0;
+      planMore.setAttribute('aria-expanded', String(planOpen));
+      if (planOpen) planMore.textContent = '접기';
+      else { planMore.replaceChildren('나머지 ', Object.assign(document.createElement('span'), { id: 'plan-more-n', textContent: extra }), '가지 더 보기'); }
     }
 
     // 카드로 문제 종류 하나(G:묶음번호)를 고르면 유형 선택 상자에도 '고른 문제'로 보이게 선택지를 잠시 넣는다
@@ -854,16 +866,19 @@
       }
       sortInto(planList, planRows);
       sortInto(groupList, groups);
+      limitPlan();
 
       syncPickedOption();
       catSel.value = state.cat;
-      sevSel.value = state.sev;
-      sortSel.value = state.sort;
+      if (sortSel) sortSel.value = state.sort;
       refreshOptions();
       for (const b of cardButtons) b.setAttribute('aria-pressed', String(b.dataset.filter === state.cat));
+      for (const b of segBtns) b.setAttribute('aria-pressed', String(b.dataset.sev === state.sev));
 
-      const catLabel = state.cat === 'ALL' ? '전체 문제' : catSel.selectedOptions[0]?.dataset.label ?? '전체 문제';
-      const sevLabel = state.sev === 'ALL' ? '' : ' · ' + sevSel.selectedOptions[0]?.dataset.label;
+      // 제목: 고른 유형 이름 (선택 목록 → 누른 카드 · 칩 이름 순으로 찾음)
+      const picked = cardButtons.find((b) => b.dataset.filter === state.cat && b.dataset.label);
+      const catLabel = state.cat === 'ALL' ? '전체 문제' : catSel.selectedOptions[0]?.dataset.label ?? picked?.dataset.label ?? '전체 문제';
+      const sevLabel = state.sev === 'ALL' ? '' : ' · ' + segBtns.find((b) => b.dataset.sev === state.sev)?.dataset.label;
       titleEl.textContent = catLabel + sevLabel;
       countEl.textContent = total + '건';
       emptyEl.hidden = total > 0;
@@ -872,14 +887,24 @@
       resetBtn.hidden = state.cat === 'ALL' && state.sev === 'ALL' && state.sort === 'priority';
     }
 
-    catSel.addEventListener('change', () => { state.cat = catSel.value; render(); });
-    sevSel.addEventListener('change', () => { state.sev = sevSel.value; render(); });
-    sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
+    for (const b of segBtns) b.addEventListener('click', () => { state.sev = b.dataset.sev; render(); });
+    sortSel?.addEventListener('change', () => { state.sort = sortSel.value; render(); });
+    planMore?.addEventListener('click', () => { planOpen = !planOpen; render(); });
     resetBtn.addEventListener('click', () => {
       Object.assign(state, { cat: 'ALL', sev: 'ALL', sort: 'priority' });
       render();
-      catSel.focus();
+      segBtns[0]?.focus();
     });
+
+    // 영역 타일: 누른 영역의 세부 항목 줄을 타일 아래에 보여 준다 (처음에는 문제가 있는 첫 영역)
+    const areaTiles = [...document.querySelectorAll('[data-area-tab]')];
+    const areaPanels = [...document.querySelectorAll('[data-area-panel]')];
+    const showArea = (code) => {
+      for (const p of areaPanels) p.hidden = p.dataset.areaPanel !== code;
+      for (const t of areaTiles) t.classList.toggle('is-current', t.dataset.areaTab === code);
+    };
+    if (areaTiles.length) showArea(areaTiles[0].dataset.areaTab);
+    for (const t of areaTiles) t.addEventListener('click', () => showArea(t.dataset.areaTab));
 
     // 왼쪽 검사 항목 카드: 누르면 그 유형만 (다시 누르면 전체로), 유형 선택 상자도 함께 바뀐다.
     // 오른쪽은 맨 위(개선 방안)부터 보이게 한다. 문제 목록으로 내려가면 개선 방안이 위로 밀려나 안 보이는 것처럼 보였음.
@@ -933,7 +958,7 @@
       const W = window.innerWidth, H = window.innerHeight;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const others = openPopups.filter((o) => o !== p).map((o) => o.el.getBoundingClientRect());
-      const full = Math.max(280, Math.min(r.width - 32, 760));
+      const full = Math.max(280, Math.min(r.width - 32, 560));   // 팝업 폭 560px (Figma Popup 4:148)
       p.el.style.maxHeight = Math.max(240, Math.min(r.height, H) - 32) + 'px';
       // 원래 폭 → 좁힌 폭 순서로 시도 (좁힌 폭도 280px보다 작게는 줄이지 않음)
       const widths = [...new Set([full, Math.min(full, 560), Math.min(full, 440)])];
@@ -1021,6 +1046,13 @@
       const title = el.querySelector('.dialog-title');
       title.id = 'dialog-title-' + (++seq);
       title.textContent = content.firstElementChild?.dataset.title ?? '상세';
+      // 문제 상세는 제목 앞에 심각도 표시 (Figma Popup 4:148)
+      const sevSlot = el.querySelector('.dialog-sev');
+      const sev = content.firstElementChild?.dataset.sev;
+      if (sev) {
+        sevSlot.className = 'sev-badge sev-' + sev.toLowerCase();
+        sevSlot.textContent = content.firstElementChild.dataset.sevLabel ?? '';
+      } else sevSlot.remove();
       el.setAttribute('aria-labelledby', title.id);
       el.querySelector('.dialog-body').append(content);
       document.body.append(el);

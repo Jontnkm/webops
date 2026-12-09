@@ -4,3 +4,4 @@ server/target/
 .tools/
 *.log
 data/
+deploy/.env

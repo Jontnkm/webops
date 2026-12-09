@@ -77,6 +77,32 @@ public class ScanService implements DisposableBean {
     public void cleanUpInterrupted() {
         int n = store.failInterrupted();
         if (n > 0) log.info("중단된 검사 {}건을 실패로 정리했습니다.", n);
+        clearCachedPdfs();
+    }
+
+    /**
+     * 서버를 켜면: 전에 만들어 둔 PDF 보고서를 지운다.
+     * 보고서 디자인을 고치고 다시 배포했는데 예전 모양 PDF가 계속 내려가는 것을 막기 위해서다 (다음 요청 때 새로 만듦).
+     */
+    private void clearCachedPdfs() {
+        if (!Files.isDirectory(outputDir)) return;
+        try (var files = Files.list(outputDir)) {
+            long removed = files.filter(p -> {
+                        String name = p.getFileName().toString();
+                        return name.endsWith(".pdf") && (name.startsWith("report-") || name.startsWith("a11y-"));
+                    })
+                    .filter(p -> {
+                        try {
+                            return Files.deleteIfExists(p);
+                        } catch (IOException e) {
+                            return false;
+                        }
+                    })
+                    .count();
+            if (removed > 0) log.info("이전에 만든 PDF 보고서 {}개를 지웠습니다 (요청 시 새로 만듦).", removed);
+        } catch (IOException e) {
+            log.warn("이전 PDF 보고서 정리 실패: {}", e.getMessage());
+        }
     }
 
     /**

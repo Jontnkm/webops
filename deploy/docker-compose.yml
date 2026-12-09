@@ -1,0 +1,48 @@
+# WebOps 외부 공개용 (Oracle Cloud 무료 서버 등)
+#   webops: 검사 서버 (8080은 바깥에 열지 않음)
+#   caddy : https 주소(<공인IP>.sslip.io)와 인증서를 자동으로 만들어 webops로 넘김
+# 실행: deploy/setup.sh 가 SITE_HOST를 deploy/.env에 적고 이 파일로 띄운다.
+services:
+  webops:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    shm_size: "1gb"          # Chromium이 공유 메모리 부족으로 죽지 않게
+    environment:
+      WEBOPS_ALERT_BASE_URL: "https://${SITE_HOST}"
+    volumes:
+      - webops-data:/app/data
+      - webops-output:/app/runner/output
+    dns: [1.1.1.1, 8.8.8.8]  # 클라우드 내부 DNS(169.254.x)를 쓰지 않음 → 방화벽에서 내부 주소를 모두 막을 수 있음
+    networks: [webops]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_HOST: "${SITE_HOST}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    dns: [1.1.1.1, 8.8.8.8]
+    depends_on: [webops]
+    networks: [webops]
+
+networks:
+  webops:
+    driver: bridge
+    driver_opts:
+      # 방화벽(deploy/firewall.sh)이 이 이름으로 컨테이너의 바깥 연결을 거른다
+      com.docker.network.bridge.name: br-webops
+
+volumes:
+  webops-data:
+  webops-output:
+  caddy-data:
+  caddy-config:
